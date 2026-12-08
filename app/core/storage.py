@@ -81,3 +81,21 @@ def list_reports(limit: int = 20):
         ).fetchall()
 
     return [dict(row) for row in rows]
+
+def get_historical_reports():
+    """Retrieve complete historical reports for adaptive testing."""
+
+    with get_connection() as connection:
+        rows = connection.execute(
+            """
+            SELECT report_json
+            FROM test_reports
+            ORDER BY created_at ASC
+            """
+        ).fetchall()
+
+    return [
+        json.loads(row["report_json"])
+        for row in rows
+    ]
+

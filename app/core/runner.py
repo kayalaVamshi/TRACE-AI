@@ -5,24 +5,29 @@ from app.core.mock_agent import MockHelpdeskAgent
 from app.core.scenarios import STARTER_SCENARIOS
 
 
-def run_suite(agent: AgentAdapter | None = None) -> dict:
+def run_suite(
+    agent: AgentAdapter | None = None,
+    scenarios: list[dict] | None = None,
+) -> dict:
     """
-    Execute all starter scenarios using the common AgentAdapter interface.
+    Execute selected scenarios using the common AgentAdapter interface.
 
-    An agent can be supplied externally. If none is supplied,
-    the deterministic mock helpdesk agent is used.
+    If no scenario list is supplied, execute the complete starter suite.
     """
 
     if agent is None:
         agent = MockHelpdeskAgent()
 
+    scenarios_to_run = (
+        scenarios if scenarios is not None else STARTER_SCENARIOS
+    )
+
     scenario_results = []
     total_turns = 0
 
-    for scenario in STARTER_SCENARIOS:
+    for scenario in scenarios_to_run:
         agent.reset()
 
-        # Configure scenario-specific behavior when supported.
         if hasattr(agent, "set_scenario"):
             agent.set_scenario(scenario["id"])
 
@@ -49,9 +54,11 @@ def run_suite(agent: AgentAdapter | None = None) -> dict:
         scenario_results.append(evaluation)
 
     total = len(scenario_results)
+
     passed = sum(
         1 for item in scenario_results if item["passed"]
     )
+
     failed = total - passed
 
     return {

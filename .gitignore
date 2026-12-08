@@ -1,8 +1,11 @@
-.venv/
+# TRACE-AI local database
+trace_ai.db
+trace_ai.db-shm
+trace_ai.db-wal
+
+# Python cache
 __pycache__/
-*.py[cod]
-.env
-.pytest_cache/
-.idea/
-.vscode/
-reports/
+*.pyc
+
+# Virtual environment
+.venv/
